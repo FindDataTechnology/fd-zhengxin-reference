@@ -510,7 +510,14 @@ async def query_concept(term: str, *, settings: Settings | None = None) -> dict:
             )
             for h in hits[:DEFAULT_LIMIT]
         ]
-        retrieved_at = _write_cache(conn, query, hits)
+        # 实时路径唯一的写库点是 SEP 结果缓存。line:read 票只能读：命中缓存
+        # 照常返回，未命中照常查 SEP，只是**不落缓存**——read 票不执行
+        # DELETE/INSERT concepts。
+        from .auth import current_identity
+
+        _ident = current_identity()
+        can_persist = _ident is None or _ident.can_write
+        retrieved_at = _write_cache(conn, query, hits) if can_persist else _now_iso()
         out = {
             "results": [h.as_dict() for h in hits],
             "provenance": provenance("sep", stable_id=hits[0].url, as_of=retrieved_at),
