@@ -16,7 +16,7 @@ dependencies = [
     # 否则镜像缺包，线上表现为 `not_configured`（门静默不挂），而本机测试照绿。
     "pyjwt[crypto]>=2.8",
     "httpx>=0.27",
-    "fd-line-auth>=0.1.1",
+    "fd-line-auth>=0.1.2",
     "fastmcp>=4.2.4,<5",
     "click",
     "uvicorn",
